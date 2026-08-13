@@ -1,0 +1,406 @@
+<title>Whitelisting</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* ===== Cinematic dark deck — single deliberate theme ===== */
+  :root{
+    --ink:#0B0B10;            /* near-black ground */
+    --panel:#14141C;
+    --paper:#F4F1EA;          /* warm off-white */
+    --paper-soft:#B7B4C2;
+    --paper-faint:#7C7A88;
+    --coral:#FF5A3C;          /* signal accent */
+    --coral-ink:#2A0E07;
+    --blue:#4C7DFF;
+    --line:rgba(244,241,234,.14);
+    --line-2:rgba(244,241,234,.08);
+    --font-display:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--ink); color:var(--paper);
+    font-family:var(--font-sans); -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility; overflow:hidden;
+  }
+  ::selection{background:var(--coral); color:#fff;}
+
+  /* ===== deck scroller ===== */
+  .deck{height:100vh; height:100dvh; overflow-y:scroll; scroll-snap-type:y mandatory; scroll-behavior:smooth;}
+  .deck::-webkit-scrollbar{width:0;height:0;}
+  @media (prefers-reduced-motion:reduce){ .deck{scroll-behavior:auto;} }
+  .slide{
+    min-height:100vh; min-height:100dvh; scroll-snap-align:start; scroll-snap-stop:always;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:clamp(28px,7vw,120px); position:relative;
+  }
+  .slide-inner{max-width:1080px; width:100%; margin:0 auto;}
+
+  /* backgrounds / rhythm */
+  .slide.accent{background:var(--coral); color:var(--coral-ink);}
+  .slide.accent ::selection{background:var(--coral-ink); color:var(--coral);}
+  .slide.panel{background:var(--panel);}
+  .slide.hairline{border-top:1px solid var(--line-2);}
+
+  /* ===== type ===== */
+  .eyebrow{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--coral); margin:0 0 26px;}
+  .slide.accent .eyebrow{color:var(--coral-ink); opacity:.7;}
+  h1{font-family:var(--font-display); font-weight:800; letter-spacing:-.035em; line-height:.94;
+    font-size:clamp(3.2rem,12vw,8.5rem); margin:0;}
+  h2{font-family:var(--font-display); font-weight:800; letter-spacing:-.03em; line-height:1.02;
+    font-size:clamp(2.1rem,6vw,4.4rem); margin:0 0 24px; text-wrap:balance;}
+  h2 em{font-style:normal; color:var(--coral);}
+  .slide.accent h2 em{color:#fff;}
+  .lede{font-size:clamp(1.1rem,2.4vw,1.6rem); line-height:1.5; color:var(--paper-soft); max-width:30ch; margin:0;}
+  .slide.accent .lede{color:var(--coral-ink); opacity:.82; max-width:32ch;}
+  .big-sub{font-size:clamp(1.15rem,2.6vw,1.75rem); line-height:1.45; color:var(--paper-soft); max-width:26ch; margin:22px 0 0;}
+  p.body{font-size:clamp(1rem,1.6vw,1.18rem); line-height:1.6; color:var(--paper-soft); max-width:52ch;}
+  .kick{font-family:var(--font-mono); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--paper-faint);}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);}
+  .slide.in .reveal{opacity:1; transform:none;}
+  .slide.in .reveal:nth-child(2){transition-delay:.06s;}
+  .slide.in .reveal:nth-child(3){transition-delay:.12s;}
+  .slide.in .reveal:nth-child(4){transition-delay:.18s;}
+  .slide.in .reveal:nth-child(5){transition-delay:.24s;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1 !important; transform:none !important;} }
+
+  /* cover */
+  .cover-title{display:flex; flex-direction:column; gap:6px;}
+  .cover-title .rule{width:88px; height:5px; background:var(--coral); border-radius:3px; margin:34px 0 30px;}
+  .scrollhint{position:absolute; left:50%; bottom:34px; transform:translateX(-50%);
+    font-family:var(--font-mono); font-size:.66rem; letter-spacing:.2em; text-transform:uppercase; color:var(--paper-faint);
+    display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .scrollhint .chev{width:12px; height:12px; border-right:2px solid var(--coral); border-bottom:2px solid var(--coral);
+    transform:rotate(45deg); animation:bob 1.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.4;}50%{transform:rotate(45deg) translate(3px,3px);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){ .scrollhint .chev{animation:none;} }
+
+  /* steps */
+  .steps{display:grid; gap:14px; margin-top:14px;}
+  @media(min-width:760px){ .steps{grid-template-columns:repeat(2,1fr); gap:18px 40px;} }
+  .step{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start; padding:18px 0; border-top:1px solid var(--line);}
+  .step .n{font-family:var(--font-mono); font-size:1.5rem; font-weight:700; color:var(--coral); line-height:1;}
+  .step b{display:block; font-size:1.12rem; margin-bottom:5px;}
+  .step span{color:var(--paper-soft); font-size:.98rem; line-height:1.5;}
+
+  /* three-up */
+  .trio{display:grid; gap:20px; margin-top:12px;}
+  @media(min-width:760px){ .trio{grid-template-columns:repeat(3,1fr); gap:28px;} }
+  .why{padding-top:22px; border-top:2px solid currentColor;}
+  .why .num{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.12em; color:var(--coral); margin-bottom:12px;}
+  .slide.accent .why .num{color:#fff;}
+  .why b{display:block; font-size:1.4rem; font-weight:800; letter-spacing:-.02em; margin-bottom:8px;}
+  .why span{color:var(--paper-soft); font-size:1rem; line-height:1.5;}
+  .slide.accent .why span{color:var(--coral-ink); opacity:.8;}
+
+  /* creative-format chips */
+  .chips{display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;}
+  .chip{border:1px solid var(--line); border-radius:999px; padding:12px 20px; font-size:1.02rem; font-weight:600;}
+  .chip b{color:var(--coral);}
+
+  /* brand wall */
+  .verticals{display:grid; gap:26px 40px; margin-top:10px;}
+  @media(min-width:720px){ .verticals{grid-template-columns:repeat(2,1fr);} }
+  @media(min-width:1000px){ .verticals{grid-template-columns:repeat(3,1fr);} }
+  .vgroup h4{margin:0 0 12px; font-family:var(--font-mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--paper-faint);}
+  .vgroup ul{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px;}
+  .vgroup li{border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:.92rem; font-weight:600; color:var(--paper);}
+
+  /* creative gallery tiles */
+  .gallery{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:8px;}
+  @media(min-width:760px){ .gallery{grid-template-columns:repeat(4,1fr);} }
+  .tile{aspect-ratio:9/16; border-radius:14px; border:1px solid var(--line); position:relative; overflow:hidden;
+    background:linear-gradient(160deg,#1c1c26,#0e0e15); display:flex; align-items:flex-end; padding:14px;}
+  .tile::before{content:""; position:absolute; inset:0; background:
+    radial-gradient(120% 80% at 20% 10%, rgba(255,90,60,.28), transparent 60%);}
+  .tile span{position:relative; font-family:var(--font-mono); font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-soft);}
+  .tile .play{position:absolute; inset:0; display:grid; place-items:center;}
+  .tile .play::after{content:""; width:0;height:0; border-left:18px solid rgba(244,241,234,.85); border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:5px;}
+
+  /* download / cta buttons */
+  .btnrow{display:flex; flex-wrap:wrap; gap:14px; margin-top:30px;}
+  .btn{display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; letter-spacing:.01em;
+    padding:15px 24px; border-radius:12px; text-decoration:none; border:1px solid transparent; cursor:pointer; transition:transform .12s ease, background .2s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn.primary{background:var(--coral); color:#fff;}
+  .btn.ghost{background:transparent; color:var(--paper); border-color:var(--line);}
+  .slide.accent .btn.primary{background:var(--coral-ink); color:var(--coral);}
+  .slide.accent .btn.ghost{color:var(--coral-ink); border-color:rgba(42,14,7,.4);}
+  .btn .ar{font-family:var(--font-mono);}
+  .btn[data-pending="1"]{opacity:.5;}
+  .link-note{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.05em; color:var(--paper-faint); margin-top:14px;}
+
+  .cslist{display:grid; gap:10px; margin-top:8px; max-width:52ch;}
+  .csrow{display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line);}
+  .csrow .doc{font-family:var(--font-mono); font-size:.6rem; letter-spacing:.08em; color:var(--coral); border:1px solid var(--line); border-radius:6px; padding:4px 7px;}
+  .csrow b{font-weight:600;}
+  .csrow small{color:var(--paper-faint); font-size:.8rem;}
+
+  /* pricing */
+  .price-grid{display:grid; gap:18px; margin-top:8px;}
+  @media(min-width:720px){ .price-grid{grid-template-columns:1fr 1fr;} }
+  .pcard{border:1px solid var(--line); border-radius:18px; padding:28px;}
+  .pcard .tag{font-family:var(--font-mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--paper-faint);}
+  .pcard .amt{font-family:var(--font-display); font-weight:800; font-size:2.6rem; letter-spacing:-.03em; margin:10px 0 4px;}
+  .pcard .amt small{font-size:1rem; color:var(--paper-soft); font-weight:600;}
+  .pcard p{color:var(--paper-soft); font-size:.96rem; line-height:1.5; margin:8px 0 0;}
+
+  /* contact */
+  .contact{margin-top:26px; font-size:1.05rem;}
+  .contact a{color:inherit; text-decoration:underline; text-underline-offset:3px;}
+
+  /* ===== chrome: brand mark, progress ===== */
+  .mark{position:fixed; top:22px; left:clamp(20px,4vw,48px); z-index:30; display:flex; align-items:center; gap:9px;
+    font-family:var(--font-mono); font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; color:var(--paper); mix-blend-mode:difference;}
+  .mark .dot{display:flex; gap:2px;}
+  .mark .dot i{width:3px; height:12px; background:var(--coral); border-radius:1px;}
+  .mark .dot i:nth-child(2){height:8px;} .mark .dot i:nth-child(3){height:14px;}
+
+  .topbar{position:fixed; top:0; left:0; height:3px; background:var(--coral); width:0; z-index:40; transition:width .2s ease;}
+
+  .dots{position:fixed; right:clamp(14px,2.4vw,30px); top:50%; transform:translateY(-50%); z-index:30;
+    display:flex; flex-direction:column; gap:11px;}
+  .dots button{width:9px; height:9px; border-radius:50%; border:0; padding:0; cursor:pointer; background:var(--line);
+    transition:background .2s, transform .2s;}
+  .dots button:hover{background:var(--paper-soft);}
+  .dots button.on{background:var(--coral); transform:scale(1.35);}
+  .dots button:focus-visible{outline:2px solid var(--coral); outline-offset:3px;}
+  @media(max-width:600px){ .dots{display:none;} .mark{font-size:.6rem;} }
+
+  .counter{position:fixed; bottom:22px; right:clamp(20px,4vw,48px); z-index:30; font-family:var(--font-mono);
+    font-size:.7rem; letter-spacing:.1em; color:var(--paper-faint); font-variant-numeric:tabular-nums; mix-blend-mode:difference;}
+</style>
+
+<div class="mark"><span class="dot"><i></i><i></i><i></i></span> Insight&nbsp;TV</div>
+<div class="topbar" id="topbar"></div>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+<div class="counter" id="counter">01</div>
+
+<main class="deck" id="deck">
+
+  <!-- 01 COVER -->
+  <section class="slide" data-label="Cover">
+    <div class="slide-inner cover-title">
+      <p class="eyebrow reveal">Insight TV · Ad Partnerships</p>
+      <h1 class="reveal">Whitelisting.</h1>
+      <div class="rule reveal"></div>
+      <p class="big-sub reveal">Run your paid social through channels that already have the audience.</p>
+    </div>
+    <div class="scrollhint">Scroll<span class="chev"></span></div>
+  </section>
+
+  <!-- 02 THE IDEA (accent) -->
+  <section class="slide accent" data-label="The idea">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">The idea</p>
+      <h2 class="reveal">Building an audience is slow and expensive.<br><em>Renting one isn't.</em></h2>
+      <p class="lede reveal">Insight TV has spent years building engaged social channels across platforms. Whitelisting lets your brand run paid media straight through them — no follower count required.</p>
+    </div>
+  </section>
+
+  <!-- 03 WHAT IT IS -->
+  <section class="slide panel" data-label="What it is">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">What it is</p>
+      <h2 class="reveal">Your ads, <em>our handle.</em></h2>
+      <p class="body reveal">You get permission to run paid social from Insight TV's verified accounts. The ad looks native to our audience — because it <em>is</em> — while the strategy, targeting, budget and results stay entirely yours.</p>
+    </div>
+  </section>
+
+  <!-- 04 HOW IT WORKS -->
+  <section class="slide" data-label="How it works">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="reveal">Four steps to live.</h2>
+      <div class="steps">
+        <div class="step reveal"><div class="n">01</div><div><b>Pick the channel &amp; audience</b><span>Choose the Insight TV handle and the audience you want to reach.</span></div></div>
+        <div class="step reveal"><div class="n">02</div><div><b>We grant paid access</b><span>Insight TV whitelists your ad account to run paid social from our handle.</span></div></div>
+        <div class="step reveal"><div class="n">03</div><div><b>Your creative runs as us</b><span>Your ads go live as paid posts from an established, trusted channel.</span></div></div>
+        <div class="step reveal"><div class="n">04</div><div><b>You keep everything</b><span>The data, the pixels, the conversions and the learnings are all yours.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 WHY IT WORKS -->
+  <section class="slide panel" data-label="Why it works">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">Why it works</p>
+      <h2 class="reveal">Warm beats cold.</h2>
+      <div class="trio">
+        <div class="why reveal"><div class="num">01 / TRUST</div><b>Established handle</b><span>Ads carry the credibility of a channel people already know and follow.</span></div>
+        <div class="why reveal"><div class="num">02 / AUDIENCE</div><b>Already engaged</b><span>You're placed in front of an active, primed audience — not a cold list.</span></div>
+        <div class="why reveal"><div class="num">03 / EFFICIENCY</div><b>Lower CPMs &amp; CPA</b><span>Warm context and native placement mean your budget stretches further.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 WHAT YOU CAN RUN -->
+  <section class="slide" data-label="Formats">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">What you can run</p>
+      <h2 class="reveal">Any format that <em>performs.</em></h2>
+      <div class="chips">
+        <div class="chip reveal">Short-form <b>video</b></div>
+        <div class="chip reveal">Founder / <b>UGC-style</b></div>
+        <div class="chip reveal">Product <b>hero</b></div>
+        <div class="chip reveal">Launch &amp; <b>seasonal</b></div>
+        <div class="chip reveal">Connected TV <b>test</b></div>
+      </div>
+      <p class="body reveal" style="margin-top:28px">Bring your best-performing creative, or we'll help shape it for the channel. If it works on paid social, it works here.</p>
+    </div>
+  </section>
+
+  <!-- 07 CAMPAIGNS WE'VE RUN -->
+  <section class="slide panel" data-label="Campaigns">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">Campaigns we've run</p>
+      <h2 class="reveal">40+ brands. <em>Every D2C vertical.</em></h2>
+      <div class="verticals">
+        <div class="vgroup reveal"><h4>Beauty &amp; skincare</h4><ul><li>Solvaderm</li><li>NUU3</li><li>Impact Brands</li></ul></div>
+        <div class="vgroup reveal"><h4>Supplements &amp; wellness</h4><ul><li>Golden Hippo</li><li>Risk Reversal</li></ul></div>
+        <div class="vgroup reveal"><h4>Home &amp; lifestyle</h4><ul><li>The Pink Stuff</li><li>Transformer Table</li><li>Love Interiors</li><li>Deejo</li></ul></div>
+        <div class="vgroup reveal"><h4>Fashion &amp; footwear</h4><ul><li>Gatsby</li><li>Gatsby Shoes</li><li>LXR&amp;Co</li></ul></div>
+        <div class="vgroup reveal"><h4>Food &amp; drink</h4><ul><li>House of Scones</li><li>Sort Joy</li></ul></div>
+        <div class="vgroup reveal"><h4>Tech &amp; apps</h4><ul><li>Goodcall</li><li>VTkix</li><li>Live Near Friends</li></ul></div>
+      </div>
+      <p class="kick reveal" style="margin-top:26px">A selection of brands we've run whitelisting for — full roster available on request.</p>
+    </div>
+  </section>
+
+  <!-- 08 EXAMPLE CREATIVE -->
+  <section class="slide" data-label="Creative">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">See the work</p>
+      <h2 class="reveal">Creative that <em>ran.</em></h2>
+      <div class="gallery reveal">
+        <div class="tile"><span>Video · UGC</span><div class="play"></div></div>
+        <div class="tile"><span>Product hero</span></div>
+        <div class="tile"><span>Launch</span><div class="play"></div></div>
+        <div class="tile"><span>Seasonal</span></div>
+      </div>
+      <div class="btnrow reveal">
+        <a class="btn primary" data-link="creative" href="#" target="_blank" rel="noopener">Browse the creative library <span class="ar">↗</span></a>
+      </div>
+      <p class="link-note reveal" id="note-creative">Live link to be added — drop the Drive folder URL into the deck config.</p>
+    </div>
+  </section>
+
+  <!-- 09 CASE STUDIES -->
+  <section class="slide panel" data-label="Case studies">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">Proof, in detail</p>
+      <h2 class="reveal">Case studies &amp; results.</h2>
+      <div class="cslist reveal">
+        <div class="csrow"><span class="doc">PDF</span><div><b>The Pink Stuff — home &amp; cleaning</b><br><small>Whitelisting at scale across seasonal campaigns</small></div></div>
+        <div class="csrow"><span class="doc">PDF</span><div><b>Golden Hippo — supplements</b><br><small>DTC performance through established channels</small></div></div>
+        <div class="csrow"><span class="doc">PDF</span><div><b>Gatsby — fashion &amp; footwear</b><br><small>Multi-campaign whitelisting program</small></div></div>
+      </div>
+      <div class="btnrow reveal">
+        <a class="btn primary" data-link="caseStudies" href="#" target="_blank" rel="noopener">Download the case-study pack <span class="ar">↓</span></a>
+        <a class="btn ghost" data-link="caseStudies" href="#" target="_blank" rel="noopener">Open the Drive folder <span class="ar">↗</span></a>
+      </div>
+      <p class="link-note reveal" id="note-caseStudies">Live link to be added — drop the Drive folder URL into the deck config.</p>
+    </div>
+  </section>
+
+  <!-- 10 PRICING -->
+  <section class="slide" data-label="Pricing">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">How to start</p>
+      <h2 class="reveal">Start small. <em>Scale when it works.</em></h2>
+      <div class="price-grid">
+        <div class="pcard reveal"><div class="tag">The land</div><div class="amt">$1,000<small> / mo</small></div><b>Whitelisting subscription</b><p>Run paid social through our channels on an ongoing basis. One channel to start; add more as results come in.</p></div>
+        <div class="pcard reveal"><div class="tag">The swing</div><div class="amt">from $30K<small> one-off</small></div><b>Connected TV test</b><p>Take your best creative to television inventory — a bigger test for brands ready to move real budget.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 CTA (accent) -->
+  <section class="slide accent" data-label="Get in touch">
+    <div class="slide-inner">
+      <p class="eyebrow reveal">Let's run one</p>
+      <h2 class="reveal">Rent the audience.<br>See what your creative can do.</h2>
+      <p class="lede reveal">Pick a channel, bring your best-performing ad, and we'll get a whitelisting test live.</p>
+      <p class="contact reveal">Insight TV — Ad Partnerships · <a data-link="contact" href="#">get in touch</a></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  /* ======= CONFIG: paste your Google Drive links here ======= */
+  var LINKS = {
+    caseStudies: "",   // e.g. "https://drive.google.com/drive/folders/XXXX"  (case-study pack / folder)
+    creative:    "",   // e.g. "https://drive.google.com/drive/folders/XXXX"  (creative library folder)
+    contact:     ""    // e.g. "mailto:partnerships@insight.tv"
+  };
+  /* ========================================================== */
+
+  document.querySelectorAll('[data-link]').forEach(function(a){
+    var key=a.getAttribute('data-link'), url=LINKS[key];
+    if(url){ a.href=url; a.removeAttribute('data-pending'); }
+    else { a.setAttribute('data-pending','1'); a.addEventListener('click',function(e){e.preventDefault();}); }
+  });
+  ['creative','caseStudies'].forEach(function(k){
+    var n=document.getElementById('note-'+k); if(n&&LINKS[k]) n.style.display='none';
+  });
+
+  var deck=document.getElementById('deck');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap=document.getElementById('dots');
+  var topbar=document.getElementById('topbar');
+  var counter=document.getElementById('counter');
+  var current=0;
+  var pad=function(n){return (n<10?'0':'')+n;};
+
+  slides.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.setAttribute('aria-label','Go to '+(s.dataset.label||('slide '+(i+1))));
+    b.addEventListener('click',function(){ slides[i].scrollIntoView({behavior:'smooth'}); });
+    dotsWrap.appendChild(b);
+  });
+  var dots=[].slice.call(dotsWrap.children);
+
+  function setActive(i){
+    if(i===current) return;
+    current=i;
+    dots.forEach(function(d,di){ d.classList.toggle('on', di===i); });
+    counter.textContent=pad(i+1);
+  }
+
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); setActive(slides.indexOf(e.target)); }
+      });
+    },{threshold:0.55});
+    slides.forEach(function(s){ io.observe(s); });
+  } else {
+    slides.forEach(function(s){ s.classList.add('in'); });
+  }
+
+  deck.addEventListener('scroll',function(){
+    var max=deck.scrollHeight-deck.clientHeight;
+    topbar.style.width=(max>0?(deck.scrollTop/max*100):0)+'%';
+  },{passive:true});
+
+  function go(dir){
+    var i=Math.max(0,Math.min(slides.length-1,current+dir));
+    slides[i].scrollIntoView({behavior:'smooth'});
+  }
+  window.addEventListener('keydown',function(e){
+    if(['ArrowDown','PageDown'].indexOf(e.key)>-1){ e.preventDefault(); go(1); }
+    else if(['ArrowUp','PageUp'].indexOf(e.key)>-1){ e.preventDefault(); go(-1); }
+    else if(e.key===' '){ e.preventDefault(); go(e.shiftKey?-1:1); }
+    else if(e.key==='Home'){ e.preventDefault(); slides[0].scrollIntoView({behavior:'smooth'}); }
+    else if(e.key==='End'){ e.preventDefault(); slides[slides.length-1].scrollIntoView({behavior:'smooth'}); }
+  });
+
+  dots[0].classList.add('on');
+})();
+</script>
