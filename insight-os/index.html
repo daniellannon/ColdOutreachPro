@@ -1,0 +1,736 @@
+<title>Insight OS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* ============ THEME TOKENS ============ */
+  :root{
+    --paper:#EEF1F5; --surface:#FFFFFF; --surface-2:#F6F8FB; --surface-3:#EDF1F7;
+    --ink:#0F1B2D; --ink-soft:#47566B; --ink-faint:#8A97A8;
+    --line:#DCE2EC; --line-soft:#E8EDF3;
+    --signal:#1E56E0; --signal-soft:#E7EDFC;
+    --hot:#D84B32; --hot-soft:#FBE7E2;
+    --won:#1C8A63; --won-soft:#E1F1EA;
+    --warm:#B7772A; --warm-soft:#F6ECDD;
+    --mute:#7A879A; --mute-soft:#ECEFF4;
+    --shadow:0 1px 2px rgba(15,27,45,.05), 0 8px 30px -18px rgba(15,27,45,.28);
+    --font-display:Georgia,"Times New Roman",serif;
+    --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","JetBrains Mono","Menlo","Consolas",monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#0A1220; --surface:#111E30; --surface-2:#0E1826; --surface-3:#16273C;
+      --ink:#E8EEF6; --ink-soft:#9EACC0; --ink-faint:#617087;
+      --line:#243449; --line-soft:#1C2A3C;
+      --signal:#5A8CFF; --signal-soft:#14294B;
+      --hot:#FF6E52; --hot-soft:#3A1B15;
+      --won:#38B587; --won-soft:#10281F;
+      --warm:#E0A24A; --warm-soft:#2C2113;
+      --mute:#8393A8; --mute-soft:#1B2838;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px -18px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0A1220; --surface:#111E30; --surface-2:#0E1826; --surface-3:#16273C;
+    --ink:#E8EEF6; --ink-soft:#9EACC0; --ink-faint:#617087;
+    --line:#243449; --line-soft:#1C2A3C;
+    --signal:#5A8CFF; --signal-soft:#14294B;
+    --hot:#FF6E52; --hot-soft:#3A1B15;
+    --won:#38B587; --won-soft:#10281F;
+    --warm:#E0A24A; --warm-soft:#2C2113;
+    --mute:#8393A8; --mute-soft:#1B2838;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px -18px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-sans); font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+
+  a{color:var(--signal); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  ::selection{background:var(--signal); color:#fff;}
+
+  /* ============ MASTHEAD ============ */
+  .masthead{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .masthead-inner{
+    max-width:1200px; margin:0 auto; padding:12px 24px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .brand{display:flex; align-items:center; gap:11px; min-width:0;}
+  .bars{display:flex; align-items:flex-end; gap:3px; height:22px;}
+  .bars span{width:3px; background:var(--signal); border-radius:1px; height:40%;
+    animation:eq 1.1s ease-in-out infinite;}
+  .bars span:nth-child(2){height:100%; animation-delay:.15s;}
+  .bars span:nth-child(3){height:65%; animation-delay:.3s;}
+  .bars span:nth-child(4){height:85%; animation-delay:.45s;}
+  @keyframes eq{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1);}}
+  @media (prefers-reduced-motion:reduce){ .bars span{animation:none;} }
+  .brand b{font-family:var(--font-mono); font-weight:700; letter-spacing:.18em;
+    font-size:.82rem; text-transform:uppercase; white-space:nowrap;}
+  .brand small{font-family:var(--font-mono); color:var(--ink-faint);
+    font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap;}
+  .masthead .spacer{flex:1;}
+  .stamp{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft); white-space:nowrap;}
+  .stamp b{color:var(--hot);}
+  .toggle{
+    appearance:none; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); border-radius:999px; width:34px; height:34px; cursor:pointer;
+    font-size:15px; display:grid; place-items:center; flex:none;
+  }
+  .toggle:hover{border-color:var(--signal); color:var(--signal);}
+  .toggle:focus-visible{outline:2px solid var(--signal); outline-offset:2px;}
+
+  /* ============ SHELL ============ */
+  .shell{max-width:1200px; margin:0 auto; padding:0 24px;
+    display:grid; grid-template-columns:220px minmax(0,1fr); gap:48px; align-items:start;}
+  nav.toc{position:sticky; top:74px; padding-top:44px; align-self:start;}
+  nav.toc ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;
+    border-left:1px solid var(--line);}
+  nav.toc a{display:flex; gap:9px; align-items:baseline; padding:6px 0 6px 16px;
+    margin-left:-1px; border-left:2px solid transparent;
+    color:var(--ink-soft); font-size:.86rem; line-height:1.35;}
+  nav.toc a:hover{color:var(--ink); text-decoration:none;}
+  nav.toc a.active{color:var(--ink); border-left-color:var(--signal); font-weight:600;}
+  nav.toc a i{font-family:var(--font-mono); font-style:normal; font-size:.7rem;
+    color:var(--ink-faint); width:16px; flex:none;}
+  nav.toc a.active i{color:var(--signal);}
+  main{padding:44px 0 120px; min-width:0;}
+
+  /* ============ HERO ============ */
+  .hero{padding-bottom:34px; margin-bottom:8px; border-bottom:1px solid var(--line);}
+  .eyebrow{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--signal); margin:0 0 18px;}
+  .hero h1{font-family:var(--font-display); font-weight:400; font-size:clamp(2.4rem,6vw,3.9rem);
+    line-height:1.02; letter-spacing:-.02em; margin:0 0 20px; text-wrap:balance;}
+  .hero h1 em{font-style:italic; color:var(--signal);}
+  .lede{font-size:1.16rem; line-height:1.55; color:var(--ink-soft); max-width:60ch; margin:0;}
+  .meta-row{display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:26px;
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.06em; color:var(--ink-soft);}
+  .meta-row b{color:var(--ink); font-weight:600;}
+  .meta-row span{display:flex; gap:7px; align-items:center;}
+  .meta-row span::before{content:""; width:6px; height:6px; border-radius:50%;
+    background:var(--signal); flex:none;}
+
+  /* ============ STAT STRIP ============ */
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    margin:36px 0 8px;}
+  .stat{background:var(--surface); padding:18px 16px;}
+  .stat .n{font-family:var(--font-mono); font-size:1.7rem; font-weight:600; letter-spacing:-.02em;
+    line-height:1; font-variant-numeric:tabular-nums;}
+  .stat .n.hot{color:var(--hot);} .stat .n.sig{color:var(--signal);}
+  .stat .k{font-size:.74rem; color:var(--ink-soft); margin-top:8px; line-height:1.3;}
+
+  /* ============ SECTIONS ============ */
+  section{padding-top:56px; scroll-margin-top:80px;}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:22px;}
+  .sec-head .num{font-family:var(--font-mono); font-size:.8rem; color:var(--signal);
+    letter-spacing:.1em; flex:none;}
+  .sec-head h2{font-family:var(--font-display); font-weight:400; font-size:1.9rem;
+    letter-spacing:-.015em; margin:0; line-height:1.1; text-wrap:balance;}
+  section > p{max-width:66ch;}
+  h3{font-size:1.02rem; letter-spacing:-.01em; margin:30px 0 10px;}
+  .prose p{max-width:66ch;}
+
+  /* label chips */
+  .kicker{font-family:var(--font-mono); font-size:.68rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--ink-faint); margin:0 0 6px;}
+
+  /* ============ CARDS / GRID ============ */
+  .cards{display:grid; gap:14px; margin:22px 0;}
+  .cards.two{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:20px 20px; box-shadow:var(--shadow);}
+  .card h4{margin:0 0 6px; font-size:1rem; display:flex; align-items:baseline; gap:9px;}
+  .card h4 .tag{font-family:var(--font-mono); font-size:.66rem; padding:2px 7px; border-radius:6px;
+    background:var(--signal-soft); color:var(--signal); letter-spacing:.05em; font-weight:600;}
+  .card p{margin:0; color:var(--ink-soft); font-size:.92rem;}
+  .card .price{font-family:var(--font-mono); font-weight:600; color:var(--ink); font-size:1.15rem;
+    margin-bottom:2px;}
+
+  /* principle list */
+  .principles{display:grid; gap:2px; background:var(--line); border:1px solid var(--line);
+    border-radius:14px; overflow:hidden; margin:24px 0;}
+  .principle{background:var(--surface); padding:20px 22px; display:grid;
+    grid-template-columns:34px 1fr; gap:16px; align-items:start;}
+  .principle .p-n{font-family:var(--font-mono); color:var(--signal); font-weight:600; font-size:.9rem;}
+  .principle b{display:block; margin-bottom:4px; font-size:1rem;}
+  .principle span{color:var(--ink-soft); font-size:.93rem;}
+
+  /* pull quote */
+  blockquote{margin:30px 0; padding:6px 0 6px 26px; border-left:3px solid var(--signal);
+    font-family:var(--font-display); font-style:italic; font-size:1.28rem; line-height:1.4;
+    color:var(--ink); max-width:60ch;}
+
+  /* pipeline flow */
+  .flow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:22px 0;
+    font-family:var(--font-mono); font-size:.78rem;}
+  .flow .step{background:var(--surface); border:1px solid var(--line); border-radius:9px;
+    padding:9px 12px; display:flex; flex-direction:column; gap:2px;}
+  .flow .step b{color:var(--ink); letter-spacing:.02em;}
+  .flow .step small{color:var(--ink-faint); font-size:.66rem;}
+  .flow .arr{color:var(--ink-faint);}
+
+  /* stage bars */
+  .stagebars{display:grid; gap:9px; margin:22px 0; max-width:520px;}
+  .sb{display:grid; grid-template-columns:120px 1fr 34px; align-items:center; gap:12px;
+    font-family:var(--font-mono); font-size:.76rem;}
+  .sb .lbl{color:var(--ink-soft); text-align:right;}
+  .sb .track{height:10px; background:var(--surface-3); border-radius:6px; overflow:hidden;}
+  .sb .fill{height:100%; border-radius:6px; background:var(--signal);}
+  .sb .fill.hot{background:var(--hot);} .sb .fill.warm{background:var(--warm);}
+  .sb .val{color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+
+  /* ============ LEADS TABLE ============ */
+  .lead-group{margin:30px 0 10px;}
+  .lead-group-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+  .lead-group-head h3{margin:0; font-size:1.05rem;}
+  .lead-group-head .count{font-family:var(--font-mono); font-size:.7rem; color:var(--ink-faint);}
+  .redact{font-family:var(--font-mono); font-size:.68rem; color:var(--ink-faint);
+    border:1px dashed var(--line); border-radius:7px; padding:2px 8px;}
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface);
+    box-shadow:var(--shadow);}
+  table{border-collapse:collapse; width:100%; min-width:720px; font-size:.9rem;}
+  thead th{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-faint); text-align:left; padding:12px 16px; border-bottom:1px solid var(--line);
+    background:var(--surface-2); position:sticky; top:0;}
+  tbody td{padding:13px 16px; border-bottom:1px solid var(--line-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-2);}
+  td .co{font-weight:600; display:block;}
+  td .desc{color:var(--ink-soft); font-size:.82rem; display:block; margin-top:2px;}
+  td .val{font-family:var(--font-mono); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  td .contact{font-size:.84rem;}
+  td .contact b{font-weight:600;} td .contact a{font-family:var(--font-mono); font-size:.78rem;}
+  td .contact .note{display:block; color:var(--warm); font-size:.72rem; margin-top:2px;}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono);
+    font-size:.68rem; font-weight:600; letter-spacing:.03em; padding:3px 9px; border-radius:999px;
+    white-space:nowrap;}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .pill.hot{color:var(--hot); background:var(--hot-soft);}
+  .pill.sig{color:var(--signal); background:var(--signal-soft);}
+  .pill.won{color:var(--won); background:var(--won-soft);}
+  .pill.warm{color:var(--warm); background:var(--warm-soft);}
+  .pill.mute{color:var(--mute); background:var(--mute-soft);}
+  .prob{font-family:var(--font-mono); font-size:.7rem; color:var(--ink-faint); margin-left:2px;}
+
+  /* checklist */
+  .checklist{display:grid; gap:2px; background:var(--line); border:1px solid var(--line);
+    border-radius:14px; overflow:hidden; margin:22px 0; counter-reset:c;}
+  .ci{background:var(--surface); padding:16px 20px; display:grid; grid-template-columns:30px 1fr;
+    gap:14px; align-items:start;}
+  .ci::before{counter-increment:c; content:counter(c); font-family:var(--font-mono);
+    color:var(--signal); font-weight:600; font-size:.9rem;}
+  .ci b{display:block; margin-bottom:2px;}
+  .ci span{color:var(--ink-soft); font-size:.9rem;}
+
+  /* callout */
+  .callout{background:var(--signal-soft); border:1px solid color-mix(in srgb,var(--signal) 25%, transparent);
+    border-radius:14px; padding:18px 20px; margin:24px 0; font-size:.94rem;}
+  .callout b{color:var(--ink);}
+  .callout.warn{background:var(--warm-soft); border-color:color-mix(in srgb,var(--warm) 35%, transparent);}
+
+  /* contacts */
+  .kv{display:grid; grid-template-columns:auto 1fr; gap:6px 20px; margin:18px 0; font-size:.92rem;
+    max-width:60ch;}
+  .kv dt{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint); padding-top:2px;}
+  .kv dd{margin:0; color:var(--ink);}
+
+  footer{margin-top:80px; padding-top:26px; border-top:1px solid var(--line);
+    font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint); letter-spacing:.04em;
+    display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between;}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:920px){
+    .shell{grid-template-columns:1fr; gap:0;}
+    nav.toc{display:none;}
+    main{padding:30px 0 90px;}
+  }
+  @media (max-width:560px){
+    .masthead-inner{padding:10px 16px; gap:10px;}
+    .stamp{display:none;}
+    .shell{padding:0 16px;}
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <b>Insight&nbsp;OS</b><br>
+        <small>Ad Partnerships · Outbound Handover</small>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="stamp">Effective&nbsp;<b>14&nbsp;Sep&nbsp;2026</b></div>
+    <button class="toggle" id="themeToggle" title="Toggle light / dark" aria-label="Toggle colour theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#overview"><i>00</i>Start here</a></li>
+      <li><a href="#offer"><i>01</i>The offer</a></li>
+      <li><a href="#icp"><i>02</i>Who we sell to</a></li>
+      <li><a href="#think"><i>03</i>How I think</a></li>
+      <li><a href="#playbook"><i>04</i>The machine</a></li>
+      <li><a href="#leads"><i>05</i>Hot leads</a></li>
+      <li><a href="#tools"><i>06</i>Tools &amp; access</a></li>
+      <li><a href="#first30"><i>07</i>First 30 days</a></li>
+      <li><a href="#contacts"><i>08</i>Handover notes</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <div class="hero" id="overview">
+      <p class="eyebrow">Internal Handover · Insight TV</p>
+      <h1>Rent the audience<br>instead of <em>building it.</em></h1>
+      <p class="lede">That one sentence is the whole business. Everything below — the offer, the outreach machine, and every live lead — exists to get a D2C brand to try running paid social through Insight TV's channels instead of grinding to build their own. This is the operating system for that motion, written so you can run it without me.</p>
+      <div class="meta-row">
+        <span>Prepared by <b>Daniel Lannon</b></span>
+        <span>Scope <b>Insight TV ad partnerships only</b></span>
+        <span>Source <b>HubSpot + Instantly, live</b></span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="n sig">16</div><div class="k">Active deals in the pipeline</div></div>
+        <div class="stat"><div class="n hot">8</div><div class="k">Fresh replies to work now</div></div>
+        <div class="stat"><div class="n">44</div><div class="k">Brands prospected all-time</div></div>
+        <div class="stat"><div class="n">$1K</div><div class="k">/mo whitelisting unit price</div></div>
+        <div class="stat"><div class="n">$33K</div><div class="k">Top open deal — Avea Life</div></div>
+      </div>
+      <p class="kicker" style="margin-top:14px">Scope note — this handover covers Insight TV ad partnerships. It deliberately excludes the content-licensing pipeline (broadcaster / FAST title sales), the home-services agency, and fractional-CMO work. Those are separate projects with separate owners.</p>
+    </div>
+
+    <!-- ===================== OFFER ===================== -->
+    <section id="offer">
+      <div class="sec-head"><span class="num">01</span><h2>The offer — two products, two price points</h2></div>
+      <p>We sell brands access to audiences Insight TV has already built. There are two ways in, and they ladder: the small recurring one gets a foot in the door, the big one-off is the real swing. Nearly every deal in the pipeline is one of these two.</p>
+
+      <div class="cards two">
+        <div class="card">
+          <div class="price">$1,000<span style="font-size:.7em;color:var(--ink-soft)">/mo</span></div>
+          <h4>Whitelisting subscription <span class="tag">THE LAND</span></h4>
+          <p>The brand runs paid social <em>through</em> Insight TV's established social channels — a channel takeover. They rent an audience that's already engaged instead of paying to build a following from zero. Low-friction, recurring, easy yes. This is the entry offer on almost every cold email.</p>
+        </div>
+        <div class="card">
+          <div class="price">~$30,000<span style="font-size:.7em;color:var(--ink-soft)"> one-off</span></div>
+          <h4>CTV test <span class="tag">THE SWING</span></h4>
+          <p>A connected-TV advertising test — a bigger, one-time commitment for brands ready to move real budget onto television inventory. Often bundled with whitelisting to de-risk it (see Avea Life: a $30K CTV test + $3K of whitelisting = a $33K package).</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>The pricing is a live experiment, not a rate card.</b> The Instantly campaigns are literally named with their price arms — e.g. <code style="font-family:var(--font-mono);font-size:.85em">ITV&nbsp;Whitelisting&nbsp;TEST&nbsp;price-arms&nbsp;2026-07-08</code>. Different cohorts get different numbers so we can see what converts. When you inherit this, keep testing; don't freeze on $1K/mo just because it's what's written here.
+      </div>
+    </section>
+
+    <!-- ===================== ICP ===================== -->
+    <section id="icp">
+      <div class="sec-head"><span class="num">02</span><h2>Who we sell to</h2></div>
+      <p>On paper the ICP is <b>D2C brand marketing leaders</b> (CMO / VP / Head of Growth / Head of Paid Social at brands doing roughly $2M–$100M) and, secondarily, <b>media-agency buyers</b> who place paid social for those brands. Verticals: wellness &amp; supplements, beauty, food &amp; beverage, fashion, fitness, outdoor, pet, home, travel.</p>
+
+      <blockquote>The paper ICP tells you who to email. The reply data tells you who actually bites — and they're not always the same. Trust the replies.</blockquote>
+
+      <p>Reading who actually replied to the campaigns, three segments punch above their weight. Weight new prospecting toward these:</p>
+      <div class="cards two">
+        <div class="card"><h4>Hospitality &amp; hotels</h4><p>Gaylord, Westin, Choice Hotels all replied on the same wave, usually about property-level paid social. Big brands, real budgets, under-served by social-first partners.</p></div>
+        <div class="card"><h4>Food, snacks &amp; meal-kits</h4><p>HelloFresh, Kodiak Cakes, SmartSweets, Bokksu, Prefare, Farm to Fork. Classic D2C, performance-marketing-native, and they get the "rent an audience" pitch instantly.</p></div>
+        <div class="card"><h4>Agencies as resellers</h4><p>Smart Marketer, Hawke, Pilothouse, JuiceMedia surfaced repeatedly. One agency relationship can front for many brands — treat a warm agency as a channel, not a single deal.</p></div>
+      </div>
+      <p>Supplements/longevity (Avea Life, NeoLife) and clean beauty (Osea Malibu) also convert — Avea is the single biggest open deal in the book.</p>
+    </section>
+
+    <!-- ===================== HOW I THINK ===================== -->
+    <section id="think">
+      <div class="sec-head"><span class="num">03</span><h2>How I think about this</h2></div>
+      <p>If you internalise nothing else, internalise these. They're the difference between running the machine and just pulling its levers.</p>
+
+      <div class="principles">
+        <div class="principle"><div class="p-n">01</div><div>
+          <b>Signal over volume — always have a reason.</b>
+          <span>The whole point of the system is that every message references something real: a reply, a job change, a post they engaged with, a competitor they follow. If you can't find a signal, don't send. Cold-blasting kills the sender reputation that makes the machine work at all.</span>
+        </div></div>
+        <div class="principle"><div class="p-n">02</div><div>
+          <b>Land small, expand later.</b>
+          <span>The $1K/mo whitelisting sub exists to start the relationship, not to be the prize. Get them in, prove reach, then the CTV test and bigger packages become an easy conversation. A signed $1K/mo beats a stalled $30K pitch every time.</span>
+        </div></div>
+        <div class="principle"><div class="p-n">03</div><div>
+          <b>Price is a variable, so test it in the open.</b>
+          <span>Run pricing as campaign arms and read the reply rate. Name campaigns so future-you knows exactly which cohort and price a lead came from. The naming discipline is what makes the pricing data legible.</span>
+        </div></div>
+        <div class="principle"><div class="p-n">04</div><div>
+          <b>The HubSpot pipeline is the single source of truth.</b>
+          <span>A reply isn't a lead until it's a deal in the <code style="font-family:var(--font-mono);font-size:.85em">Sales&nbsp;Pipeline</code> with a stage. Stages are honest: Target&nbsp;List → Targeted → Proposal → Negotiating → Likely&nbsp;to&nbsp;Sign → Finalizing → Signed. Move deals the day something changes, or the forecast lies to you.</span>
+        </div></div>
+        <div class="principle"><div class="p-n">05</div><div>
+          <b>Agencies are channels, not deals.</b>
+          <span>When an agency replies, you're not closing one brand — you're closing a door to a dozen. Slow down and treat it like a partnership conversation.</span>
+        </div></div>
+        <div class="principle"><div class="p-n">06</div><div>
+          <b>Protect the sending infrastructure like it's the asset — because it is.</b>
+          <span>Respect the limits (LinkedIn ~100 connects / ~150 messages a week; warm the Instantly inboxes; watch deliverability). One aggressive week that gets a domain flagged sets the whole pipeline back a month.</span>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===================== PLAYBOOK ===================== -->
+    <section id="playbook">
+      <div class="sec-head"><span class="num">04</span><h2>The machine — how a stranger becomes a deal</h2></div>
+      <p>Two engines feed one pipeline. Instantly runs cold email at volume; LinkedIn runs signal-based, hand-picked outreach. Both dump replies into the same HubSpot pipeline, where they get worked to close.</p>
+
+      <p class="kicker">The flow</p>
+      <div class="flow">
+        <div class="step"><b>Instantly</b><small>cold email, price-arm campaigns</small></div>
+        <span class="arr">→</span>
+        <div class="step"><b>Reply</b><small>interest signal</small></div>
+        <span class="arr">→</span>
+        <div class="step"><b>HubSpot deal</b><small>logged, stage set</small></div>
+        <span class="arr">→</span>
+        <div class="step"><b>Proposal</b><small>whitelisting / CTV</small></div>
+        <span class="arr">→</span>
+        <div class="step"><b>Signed</b><small>recurring revenue</small></div>
+      </div>
+      <p class="kicker" style="margin-top:18px">Parallel engine — LinkedIn, six warm signals</p>
+      <p>When you go hunting by hand (Sales Navigator), these are the six signals that make someone worth a personalised message. Score a lead against them; work anything scoring 6+ first.</p>
+      <div class="cards two">
+        <div class="card"><p><b>1. Top-5% most active</b> in the ICP search — already living on the platform, likelier to reply.</p></div>
+        <div class="card"><p><b>2. Changed jobs &lt;90 days</b> — new role, new budget, new vendor reviews.</p></div>
+        <div class="card"><p><b>3. Engaging keyword content</b> — posting/commenting on paid social, media mix, brand awareness.</p></div>
+        <div class="card"><p><b>4. Interacting with competitors</b> — Jellysmack, Viral Nation, Jungle Creations et al.</p></div>
+        <div class="card"><p><b>5. Following the influencers</b> — Nik Sharma, Barry Hott, Sarah Levinger, GaryVee.</p></div>
+        <div class="card"><p><b>6. Company hiring paid-media roles</b> — they're investing in exactly this.</p></div>
+      </div>
+
+      <p class="kicker" style="margin-top:22px">Where the active pipeline sits today</p>
+      <div class="stagebars">
+        <div class="sb"><span class="lbl">Fresh replies</span><span class="track"><span class="fill hot" style="width:80%"></span></span><span class="val">8</span></div>
+        <div class="sb"><span class="lbl">Proposal · 25%</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">10</span></div>
+        <div class="sb"><span class="lbl">Negotiating · 50%</span><span class="track"><span class="fill" style="width:10%"></span></span><span class="val">1</span></div>
+        <div class="sb"><span class="lbl">Likely to Sign · 75%</span><span class="track"><span class="fill warm" style="width:30%"></span></span><span class="val">3</span></div>
+        <div class="sb"><span class="lbl">Finalizing · 90%</span><span class="track"><span class="fill warm" style="width:20%"></span></span><span class="val">2</span></div>
+      </div>
+      <p class="kicker">The full message library — connection requests, follow-ups 1–3, and cold-email sequences for both engines — lives in the <code style="font-family:var(--font-mono);font-size:.85em">warm-lead-outreach</code> skill. Don't rewrite from scratch; start there.</p>
+    </section>
+
+    <!-- ===================== LEADS ===================== -->
+    <section id="leads">
+      <div class="sec-head"><span class="num">05</span><h2>Hot leads — the actual book</h2></div>
+      <p>Every live and recently-worked prospect from the outbound pipeline, straight from HubSpot. Company, what they are, what they were interested in, deal value, stage, and the contact where one is captured. <b>Reply dates and message history are intentionally omitted</b> — this is a book of who to pick up, not a log of what was said.</p>
+
+      <!-- FRESH -->
+      <div class="lead-group">
+        <div class="lead-group-head">
+          <h3>Fresh replies — work these first</h3>
+          <span class="count">8 brands · named contact captured</span>
+          <span class="redact">reply dates redacted</span>
+        </div>
+        <p style="font-size:.9rem;color:var(--ink-soft);max-width:66ch;margin:.2em 0 0">These replied to the most recent Instantly whitelisting campaigns and each has a real person attached. They're sitting at the top of the pipeline (Target&nbsp;List) waiting to be moved to a proposal. Highest-intent leads in the whole book.</p>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Company</th><th>Interested in</th><th>Contact</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="co">Free People</span><span class="desc">Fashion / apparel (URBN family)</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>C. Yearout</b><br><a href="mailto:cyearout@freepeople.com">cyearout@freepeople.com</a></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Kirna Zabété</span><span class="desc">Luxury fashion boutique / e-com</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Michael</b><br><a href="mailto:michael@kirnazabete.com">michael@kirnazabete.com</a><span class="note">contact moving on — redirect to anna@kirnazabete.com</span></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">HelloFresh</span><span class="desc">Meal-kit subscription, D2C (AU market)</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Pauwel Wiertsema</b><br><a href="mailto:pauwel.wiertsema@hellofresh.com.au">pauwel.wiertsema@hellofresh.com.au</a></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Kodiak Cakes</span><span class="desc">Better-for-you pancake &amp; food brand</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Ali Fluke</b><br><a href="mailto:ali.fluke@kodiakcakes.com">ali.fluke@kodiakcakes.com</a><span class="note">alt: john.oja@kodiakcakes.com</span></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Gaylord Hotels</span><span class="desc">Marriott resort brand — re: Gaylord National paid social</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Maddie Lee</b><br><a href="mailto:maddie.lee@gaylordhotels.com">maddie.lee@gaylordhotels.com</a></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Westin</span><span class="desc">Marriott hotel brand — paid social</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Brendan Sullivan</b><br><a href="mailto:brendan.sullivan@westin.com">brendan.sullivan@westin.com</a></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Choice Hotels</span><span class="desc">Global hotel group</span></td>
+                <td>Whitelisting</td>
+                <td class="contact"><b>Heidi Van Dyke</b><br><a href="mailto:heidi.vandyke@choicehotels.com">heidi.vandyke@choicehotels.com</a></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+              <tr>
+                <td><span class="co">Common House</span><span class="desc">Members' social club / hospitality</span></td>
+                <td>Ecom partnership</td>
+                <td class="contact"><b>Ben Pfinsgraff</b><br><a href="mailto:ben@commonhouse.com">ben@commonhouse.com</a><span class="note">contact left — needs a replacement name</span></td>
+                <td><span class="pill hot">Fresh reply</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACTIVE -->
+      <div class="lead-group">
+        <div class="lead-group-head">
+          <h3>Active pipeline — open deals</h3>
+          <span class="count">16 deals · Proposal → Finalizing</span>
+        </div>
+        <div class="table-wrap" style="margin-top:6px">
+          <table>
+            <thead><tr><th>Company</th><th>Interested in</th><th>Value</th><th>Stage</th><th>Contact</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="co">Avea Life</span><span class="desc">Swiss D2C longevity supplements (UK/EU)</span></td>
+                <td>CTV test + whitelisting</td>
+                <td class="val">$33,000</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Osea Malibu</span><span class="desc">Clean beauty / skincare, D2C</span></td>
+                <td>Whitelisting</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact"><b>Cora Cowan</b><br><a href="mailto:cora.cowan@oseamalibu.com">cora.cowan@oseamalibu.com</a></td>
+              </tr>
+              <tr>
+                <td><span class="co">SmartSweets</span><span class="desc">Low-sugar candy, D2C</span></td>
+                <td>Whitelisting</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Solo Stove</span><span class="desc">Smokeless fire pits &amp; outdoor, D2C</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Garmin</span><span class="desc">Wearables / GPS &amp; fitness tech</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">NeoLife</span><span class="desc">Nutrition &amp; supplements</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Eating Europe</span><span class="desc">Food-tour operator (travel)</span></td>
+                <td>Whitelisting</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Idee Per Viaggiare</span><span class="desc">Italian travel OTA</span></td>
+                <td>Whitelisting</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Mount-It!</span><span class="desc">Office &amp; AV mounts, e-com</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Anderson</span><span class="desc">Confirmed interest — vertical unconfirmed</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Proposal</span><span class="prob">25%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Smart Marketer</span><span class="desc">E-com marketing education / agency</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill sig">Negotiating</span><span class="prob">50%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Sider AI</span><span class="desc">AI browser assistant / SaaS</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill warm">Likely to Sign</span><span class="prob">75%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Smoot</span><span class="desc">Kids' educational D2C</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill warm">Likely to Sign</span><span class="prob">75%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Prefare Meals</span><span class="desc">Meal-prep / delivery, D2C</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill warm">Likely to Sign</span><span class="prob">75%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Bokksu</span><span class="desc">Japanese snack subscription box, D2C</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill won">Finalizing</span><span class="prob">90%</span></td>
+                <td class="contact">—</td>
+              </tr>
+              <tr>
+                <td><span class="co">Farm to Fork Meals</span><span class="desc">Meal delivery, D2C</span></td>
+                <td>Partnership</td>
+                <td class="val">$1K/mo</td>
+                <td><span class="pill won">Finalizing</span><span class="prob">90%</span></td>
+                <td class="contact">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn" style="margin-top:16px">
+          <b>Most active deals have no named contact in HubSpot yet.</b> The person who replied lives in Instantly, not the CRM. Closing the gap — pulling each replier's name/email out of Instantly and onto the deal — is the single highest-leverage cleanup task in this handover. See <a href="#tools">Tools &amp; access</a>.
+        </div>
+      </div>
+
+      <!-- REVISIT -->
+      <div class="lead-group">
+        <div class="lead-group-head">
+          <h3>Prospected &amp; parked — revisit later</h3>
+          <span class="count">closed-lost / on-hold from the outbound run</span>
+        </div>
+        <p style="font-size:.9rem;color:var(--ink-soft);max-width:66ch;margin:.2em 0 12px">Reached and interested at some point but didn't convert this cycle. Not dead — a fresh angle or a new price arm can reopen them. Notable names worth a second pass:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Company</th><th>What they are</th><th>Interested in</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="co">SUPER73</span></td><td>Electric bikes, D2C</td><td>Partnership</td><td><span class="pill mute">Revisit</span></td></tr>
+              <tr><td><span class="co">Gatsby</span></td><td>Prior whitelisting (~$12K)</td><td>Whitelisting</td><td><span class="pill mute">On hold</span></td></tr>
+              <tr><td><span class="co">Hawke</span></td><td>D2C marketing agency</td><td>Partnership (reseller)</td><td><span class="pill mute">Revisit</span></td></tr>
+              <tr><td><span class="co">Pilothouse</span></td><td>Performance agency (Common Thread)</td><td>Partnership (reseller)</td><td><span class="pill mute">Revisit</span></td></tr>
+              <tr><td><span class="co">JuiceMedia</span></td><td>Media / performance agency</td><td>Partnership (reseller)</td><td><span class="pill mute">Revisit</span></td></tr>
+              <tr><td><span class="co">Fiverr</span></td><td>Freelance marketplace</td><td>Partnership</td><td><span class="pill mute">Revisit</span></td></tr>
+              <tr><td colspan="4" style="color:var(--ink-faint);font-family:var(--font-mono);font-size:.78rem">+ Velivery, YDigital, Media House, Creators Collective, RedBear, North American Advertising, College &amp; Military Group, Alj Group Events, BCI Acrylic, Fraser, Hotelbb, EDU, Looping — all in HubSpot, filter pipeline <b>Sale&nbsp;Lost&nbsp;/&nbsp;Deal&nbsp;on&nbsp;Hold</b>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TOOLS ===================== -->
+    <section id="tools">
+      <div class="sec-head"><span class="num">06</span><h2>Tools &amp; access — get these on day one</h2></div>
+      <p>Four systems run the whole motion. Get a login or an ownership transfer for each before my accounts are deactivated.</p>
+
+      <div class="cards two">
+        <div class="card"><h4>HubSpot <span class="tag">CRM · truth</span></h4><p>Every deal lives here in the <b>Sales Pipeline</b> (id&nbsp;<code style="font-family:var(--font-mono);font-size:.85em">6381396</code>). Filter <code style="font-family:var(--font-mono);font-size:.85em">dealname&nbsp;contains&nbsp;"Whitelisting"&nbsp;/&nbsp;"Partnership"</code> to isolate the ad-partnership book from content-licensing deals. Reassign the deal owner from me to you.</p></div>
+        <div class="card"><h4>Instantly <span class="tag">cold email</span></h4><p>Top-of-funnel sending. Campaigns are named by cohort + price arm (<code style="font-family:var(--font-mono);font-size:.8em">ITV&nbsp;-&nbsp;Whitelisting&nbsp;Scale&nbsp;2026-06</code>, <code style="font-family:var(--font-mono);font-size:.8em">Danny&nbsp;-&nbsp;ECOM</code>). The replier names for the active deals are in here. <b>Export every campaign to CSV during handover</b> — this data isn't mirrored anywhere else.</p></div>
+        <div class="card"><h4>LinkedIn Sales Navigator <span class="tag">signal outreach</span></h4><p>The hand-picked engine. Saved searches + the six-signal scoring drive personalised connects. Respect ~100 connects / ~150 messages a week.</p></div>
+        <div class="card"><h4>ColdOutreachPro repo <span class="tag">this OS + tooling</span></h4><p>Where this document lives (<code style="font-family:var(--font-mono);font-size:.82em">/insight-os</code>) alongside the prospect/ICP/email React tool. The <code style="font-family:var(--font-mono);font-size:.82em">warm-lead-outreach</code> skill holds the full ICP, keyword triggers, competitor list, and message templates.</p></div>
+      </div>
+      <div class="callout"><b>Access-handover checklist:</b> transfer HubSpot deal ownership · export all Instantly campaigns to CSV + move billing · reassign the Instantly sending domains/inboxes (don't let them lapse — reputation is warmed) · Sales Nav seat · repo access.</div>
+    </section>
+
+    <!-- ===================== FIRST 30 ===================== -->
+    <section id="first30">
+      <div class="sec-head"><span class="num">07</span><h2>Your first 30 days</h2></div>
+      <p>In priority order. Do them roughly in sequence — the early ones protect revenue, the later ones rebuild the top of funnel.</p>
+      <div class="checklist">
+        <div class="ci"><div><b>Reply to the 8 fresh leads this week.</b><span>They raised their hand and have a name attached. Move each from Target&nbsp;List to a Proposal with a whitelisting number. This is warm revenue cooling by the day.</span></div></div>
+        <div class="ci"><div><b>Push the two Finalizing deals over the line.</b><span>Bokksu and Farm to Fork are at 90%. Find out exactly what's outstanding and close them — fastest wins on the board.</span></div></div>
+        <div class="ci"><div><b>Attach contacts to every active deal.</b><span>Pull replier names/emails from Instantly onto the 16 open HubSpot deals. Without this the pipeline is un-followable-up.</span></div></div>
+        <div class="ci"><div><b>Fix the two broken contacts.</b><span>Kirna Zabété's contact is leaving (redirect to anna@); Common House's has already left. Get replacement names before the threads go cold.</span></div></div>
+        <div class="ci"><div><b>Keep the Instantly campaigns sending.</b><span>Don't let the machine stall during transition. Same campaigns, same price arms — continuity of sending protects deliverability.</span></div></div>
+        <div class="ci"><div><b>Re-open one agency relationship.</b><span>Hawke or Pilothouse. An agency reseller is worth more than any single brand — highest-leverage revisit in the parked list.</span></div></div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTS ===================== -->
+    <section id="contacts">
+      <div class="sec-head"><span class="num">08</span><h2>Handover notes</h2></div>
+      <dl class="kv">
+        <dt>Outgoing</dt><dd>Daniel Lannon — daniel.lannon@insight.tv · last day <b>14 Sep 2026</b></dd>
+        <dt>Scope</dt><dd>Insight TV ad partnerships (whitelisting + CTV) only</dd>
+        <dt>Not in scope</dt><dd>Content-licensing pipeline · home-services agency · fractional-CMO — separate owners</dd>
+        <dt>Data as of</dt><dd>13 Aug 2026, live from HubSpot + Instantly campaign names</dd>
+      </dl>
+      <div class="callout">
+        <b>One request:</b> keep the pipeline stages honest and the campaign names disciplined. The reason this handover could be written at all — that a stranger can pick up the book and know exactly who's hot and why — is that every reply became a staged deal and every send was a named campaign. Keep that habit and the next person inherits something just as clean.
+      </div>
+      <p style="color:var(--ink-soft)">Good luck. It's a good machine. Feed it signal, not volume.</p>
+    </section>
+
+    <footer>
+      <span>INSIGHT OS · AD PARTNERSHIPS HANDOVER</span>
+      <span>PREPARED BY DANIEL LANNON · EFFECTIVE 14 SEP 2026</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Theme toggle (three-state aware: bare root = system)
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('themeToggle');
+    function apply(t){ if(t){root.setAttribute('data-theme',t);} else {root.removeAttribute('data-theme');} }
+    try{ var saved=localStorage.getItem('insightos-theme'); if(saved) apply(saved); }catch(e){}
+    btn.addEventListener('click',function(){
+      var cur=root.getAttribute('data-theme');
+      var isDark = cur ? cur==='dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next = isDark ? 'light' : 'dark';
+      apply(next);
+      try{ localStorage.setItem('insightos-theme', next); }catch(e){}
+    });
+  })();
+
+  // Scroll-spy for the table of contents
+  (function(){
+    var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+    var map={}; links.forEach(function(l){ map[l.getAttribute('href').slice(1)]=l; });
+    var secs=[].slice.call(document.querySelectorAll('main section, #overview'));
+    if(!('IntersectionObserver' in window)) return;
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active');});
+          var a=map[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(function(s){ io.observe(s); });
+  })();
+</script>
