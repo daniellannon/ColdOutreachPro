@@ -4,6 +4,10 @@ A self-contained offboarding "operating system" for the **Insight TV ad-partners
 motion (whitelisting + CTV), prepared for the person taking over the pipeline.
 
 Open [`index.html`](./index.html) in any browser — no build step, no dependencies.
+The full lead list is also provided as a spreadsheet:
+[`insight-os-leads.xlsx`](./insight-os-leads.xlsx) — all lead contacts sorted warmest-first,
+plus a Won Deals tab. (The in-page download button carries the same file; some sandboxed
+web views block the download, so the committed file is the fallback.)
 
 ## What's inside
 - **The offer** — the two products (whitelisting sub $1K/mo · CTV test ~$30K) and how they ladder
