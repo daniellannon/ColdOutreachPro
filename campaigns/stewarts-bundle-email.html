@@ -1,0 +1,169 @@
+<!--
+  Stewart's — Lawn + Pest "Bundle & Save" campaign email
+  ------------------------------------------------------
+  Reframed per Phil's feedback:
+    - ONE offer (bundled rate), not two competing discount %s
+    - Savings shown per-month first; annual shown as SAVINGS, never full-year cost
+    - The math is the hero: separate prices -> bundled price -> what you save
+
+  SWAP THESE TOKENS BEFORE SENDING (worked example shown so the design reads):
+    {{FIRST_NAME}}        e.g. Phil
+    {{LAWN_PRICE}}        current lawn plan $/mo         (example 55)
+    {{PEST_PRICE}}        Bug Barrier alone $/mo         (example 45)
+    {{SEPARATE_PRICE}}    LAWN_PRICE + PEST_PRICE         (example 100)
+    {{BUNDLE_PRICE}}      bundled $/mo                    (example 85)
+    {{SAVE_MONTH}}        SEPARATE - BUNDLE $/mo          (example 15)
+    {{SAVE_YEAR}}         SAVE_MONTH x 12 $/yr            (example 180)
+    {{PHONE}}             (801) 226-2261
+  Email-safe: table layout, inline styles, max-width 600, no external assets.
+-->
+<div style="margin:0;padding:0;background-color:#eef1ec;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1ec;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+
+        <!-- ===== Email card ===== -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-shadow:0 6px 24px rgba(20,40,20,0.08);">
+
+          <!-- Brand bar -->
+          <tr>
+            <td style="padding:20px 32px;background-color:#1f5130;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="font-size:19px;font-weight:800;letter-spacing:0.3px;color:#ffffff;font-family:Georgia,'Times New Roman',serif;">Stewart's</td>
+                  <td align="right" style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#a7d9b4;">Lawn &amp; Pest</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Headline -->
+          <tr>
+            <td style="padding:36px 32px 8px 32px;">
+              <div style="font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#3f8f5b;margin-bottom:12px;">Bundle &amp; Save</div>
+              <h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:800;color:#173a24;">
+                Bundle your lawn and pest care.<br>
+                <span style="color:#2f8b4e;">Save $180 a year.</span>
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body copy -->
+          <tr>
+            <td style="padding:20px 32px 4px 32px;font-size:16px;line-height:1.6;color:#3a463c;">
+              <p style="margin:0 0 16px 0;">Hi Phil,</p>
+              <p style="margin:0 0 16px 0;">
+                You're already on our lawn plan. Add <strong>Bug Barrier</strong> and both services drop to our
+                bundled rate &mdash; a lower price every month you keep them together.
+              </p>
+              <p style="margin:0 0 8px 0;">
+                Ants, spiders, wasps and box elder bugs stay outside where they belong, backed by our
+                <strong>Pest-Free Home Guarantee</strong>. Same company, same crew, one bill.
+              </p>
+            </td>
+          </tr>
+
+          <!-- ===== OFFER BLOCK — the math is the hero ===== -->
+          <tr>
+            <td style="padding:24px 32px 8px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dfe6df;border-radius:14px;background-color:#fbfcfb;">
+
+                <!-- itemized: what they'd pay separately -->
+                <tr>
+                  <td style="padding:22px 24px 4px 24px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;color:#55655a;">
+                      <tr>
+                        <td style="padding:7px 0;">Your lawn plan today</td>
+                        <td align="right" style="padding:7px 0;font-weight:600;color:#3a463c;">$55<span style="color:#9aa89d;font-weight:400;">/mo</span></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:7px 0;">Bug Barrier alone</td>
+                        <td align="right" style="padding:7px 0;font-weight:600;color:#3a463c;">$45<span style="color:#9aa89d;font-weight:400;">/mo</span></td>
+                      </tr>
+                      <tr><td colspan="2" style="border-top:1px solid #e6ece6;font-size:0;line-height:0;">&nbsp;</td></tr>
+                      <tr>
+                        <td style="padding:7px 0;color:#8a978c;">Separately</td>
+                        <td align="right" style="padding:7px 0;color:#8a978c;text-decoration:line-through;">$100/mo</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- bundled rate: highlighted -->
+                <tr>
+                  <td style="padding:4px 16px 16px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#1f5130;border-radius:11px;">
+                      <tr>
+                        <td style="padding:18px 20px;">
+                          <div style="font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#a7d9b4;">Bundled</div>
+                        </td>
+                        <td align="right" style="padding:18px 20px;">
+                          <span style="font-size:34px;font-weight:800;color:#ffffff;line-height:1;">$85</span><span style="font-size:15px;color:#cfe6d5;">/mo</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- savings pill -->
+                <tr>
+                  <td align="center" style="padding:0 20px 24px 20px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" style="background-color:#e7f6ec;border-radius:999px;">
+                      <tr>
+                        <td style="padding:11px 22px;font-size:15px;font-weight:800;color:#1f7a41;letter-spacing:0.2px;">
+                          You save $15/mo &nbsp;&bull;&nbsp; $180/year
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td align="center" style="padding:14px 32px 6px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="border-radius:10px;background-color:#2f8b4e;">
+                    <a href="#" style="display:inline-block;padding:16px 40px;font-size:16px;font-weight:800;letter-spacing:0.4px;color:#ffffff;text-decoration:none;">Bundle my services &rarr;</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- reassurance -->
+          <tr>
+            <td align="center" style="padding:10px 32px 0 32px;font-size:13px;color:#8a978c;">
+              No contract. Cancel either service anytime.
+            </td>
+          </tr>
+
+          <!-- follow-through line -->
+          <tr>
+            <td style="padding:22px 32px 8px 32px;font-size:15px;line-height:1.6;color:#3a463c;border-top:1px solid #eef1ec;">
+              <p style="margin:16px 0 6px 0;">We'll add it to your existing account and text you your first service date.</p>
+              <p style="margin:0;color:#55655a;">Prefer to talk? <a href="tel:8012262261" style="color:#2f8b4e;font-weight:700;text-decoration:none;">Tap to call (801)&nbsp;226-2261</a></p>
+            </td>
+          </tr>
+
+          <!-- footer -->
+          <tr>
+            <td style="padding:24px 32px 28px 32px;">
+              <div style="font-size:12px;line-height:1.6;color:#9aa89d;">
+                Stewart's Lawn &amp; Pest &nbsp;&bull;&nbsp; Pest-Free Home Guarantee<br>
+                You're receiving this because you're a current lawn plan customer.
+              </div>
+            </td>
+          </tr>
+
+        </table>
+        <!-- ===== /Email card ===== -->
+
+      </td>
+    </tr>
+  </table>
+</div>
