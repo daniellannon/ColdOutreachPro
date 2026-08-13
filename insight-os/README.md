@@ -10,6 +10,8 @@ Open [`index.html`](./index.html) in any browser — no build step, no dependenc
 - **Who we sell to** — the ICP plus the segments that actually reply (hospitality, food/snacks, agencies)
 - **How I think** — the operating principles behind the machine
 - **The machine** — Instantly cold email + LinkedIn six-signal outreach → HubSpot pipeline → close
+- **Track record** — the tenure in numbers: lifetime closed-won ($186.4K / 24 deals, 2022–2026),
+  revenue by year, deals worked, and the full historic won book — all owned-by-me deals, USD
 - **Hot leads** — the live book from HubSpot: company, interest, value, stage, and contact
   (reply dates and message history intentionally omitted)
 - **Tools & access** — HubSpot, Instantly, Sales Navigator, this repo + the access-handover checklist
